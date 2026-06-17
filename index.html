@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Barbearia">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Barbearia</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --hint: #555;
+    --green: #22c55e;
+    --green-bg: #052010;
+    --green-muted: #166534;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+
+  /* NAV */
+  .nav { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); padding: env(safe-area-inset-top) 0 0; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+  .nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .nav-sub { font-size: 12px; color: var(--muted); }
+
+  /* TABS */
+  .tabs { display: flex; padding: 0 20px 0; gap: 0; border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; transition: color .15s; background: none; border-top: none; border-left: none; border-right: none; }
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+  /* MAIN */
+  .main { padding: 16px 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* WEEK HEADER */
+  .week-header { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .week-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 14px; padding: 10px 12px; outline: none; }
+  .week-input:focus { border-color: var(--green); }
+
+  /* BARBER CARD */
+  .barber-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .barber-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--green-bg); border: 1px solid var(--green-muted); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: var(--green); flex-shrink: 0; }
+  .barber-name { flex: 1; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; font-weight: 600; padding: 4px 0; outline: none; }
+  .barber-name::placeholder { color: var(--hint); font-weight: 400; }
+  .barber-name:focus { border-bottom-color: var(--green); }
+  .remove-btn { background: none; border: none; color: var(--hint); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; }
+
+  /* DAYS */
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+  .day-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .day-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.2px; }
+  .day-inp { width: 100%; text-align: center; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 12px; padding: 6px 2px; outline: none; -moz-appearance: textfield; }
+  .day-inp::-webkit-outer-spin-button, .day-inp::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .day-inp:focus { border-color: var(--green); }
+
+  /* TOTALS */
+  .barber-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .tot-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .tot-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .tot-value { font-size: 18px; font-weight: 600; color: var(--text); }
+  .tot-value.green { color: var(--green); }
+
+  /* SUMMARY */
+  .summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 16px; }
+  .summary-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sum-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+  .sum-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; line-height: 1.3; }
+  .sum-value { font-size: 15px; font-weight: 700; color: var(--text); }
+  .sum-value.green { color: var(--green); }
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+  .barber-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .barber-row-name { font-size: 13px; color: var(--muted); }
+  .barber-row-val { font-size: 13px; font-weight: 600; color: var(--green); }
+
+  /* ACTIONS */
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: background .15s; }
+  .btn:active { background: var(--surface2); }
+  .btn.primary { background: var(--green); color: #000; border-color: var(--green); font-weight: 600; }
+  .btn.primary:active { background: #16a34a; }
+  .btn.danger { color: var(--red); border-color: var(--red); }
+
+  /* HISTORY */
+  .history-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; cursor: pointer; transition: background .15s; }
+  .history-card:active { background: var(--surface2); }
+  .history-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .history-week { font-size: 15px; font-weight: 600; color: var(--text); }
+  .history-comm { font-size: 15px; font-weight: 700; color: var(--green); }
+  .history-sub { font-size: 12px; color: var(--muted); }
+  .history-del { background: none; border: none; color: var(--hint); cursor: pointer; padding: 2px 6px; font-size: 16px; }
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* DETAIL */
+  .detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 12px; }
+  .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .detail-title { font-size: 15px; font-weight: 600; }
+  .detail-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 22px; line-height: 1; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(80px); background: var(--green); color: #000; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 99px; transition: transform .25s; z-index: 100; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-inner">
+    <div>
+      <div class="nav-title">✂️ Barbearia</div>
+      <div class="nav-sub">Controle de comissões</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('semana')">Semana atual</button>
+    <button class="tab" onclick="switchTab('historico')">Histórico</button>
+  </div>
+</div>
+
+<div class="main">
+  <div id="tab-semana" class="section active">
+    <div class="week-header">
+      <input class="week-input" type="text" id="week-name" placeholder="Ex: 09/06 – 15/06" oninput="saveStorage()" />
+    </div>
+    <div id="barbers-list"></div>
+    <div class="actions">
+      <button class="btn" onclick="addBarber()">＋ Barbeiro</button>
+      <button class="btn primary" onclick="saveWeek()">💾 Salvar semana</button>
+      <button class="btn danger" onclick="clearCurrent()">↺ Limpar</button>
+    </div>
+    <div class="summary" id="summary-box">
+      <div class="summary-title">Resumo da semana</div>
+      <div class="summary-grid">
+        <div class="sum-card"><div class="sum-label">Faturamento total</div><div class="sum-value" id="tot-rev">R$ 0</div></div>
+        <div class="sum-card"><div class="sum-label">Comissões 65%</div><div class="sum-value green" id="tot-comm">R$ 0</div></div>
+        <div class="sum-card"><div class="sum-label">Sua parte 35%</div><div class="sum-value" id="tot-owner">R$ 0</div></div>
+      </div>
+      <div class="divider"></div>
+      <div id="barber-rows"></div>
+    </div>
+  </div>
+
+  <div id="tab-historico" class="section">
+    <div id="history-list"></div>
+    <div id="history-detail"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const COMM = 0.65;
+let barbers = [];
+let nextId = 1;
+let history = [];
+
+function fmt(n) {
+  return 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function parse(v) {
+  if (!v || v.trim() === '') return 0;
+  const n = parseFloat(v.replace(',','.'));
+  return isNaN(n) ? 0 : n;
+}
+function initials(name) {
+  if (!name.trim()) return '?';
+  return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function loadStorage() {
+  try {
+    const b = localStorage.getItem('barb-barbers');
+    if (b) barbers = JSON.parse(b);
+    const h = localStorage.getItem('barb-history');
+    if (h) history = JSON.parse(h);
+    const id = localStorage.getItem('barb-nextid');
+    if (id) nextId = parseInt(id) || 1;
+    const wn = localStorage.getItem('barb-weekname');
+    if (wn) document.getElementById('week-name').value = wn;
+  } catch(e) {}
+  if (!barbers.length) barbers.push({id: nextId++, name:'', days: Array(7).fill('')});
+  render();
+  renderHistory();
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem('barb-barbers', JSON.stringify(barbers));
+    localStorage.setItem('barb-history', JSON.stringify(history));
+    localStorage.setItem('barb-nextid', String(nextId));
+    localStorage.setItem('barb-weekname', document.getElementById('week-name').value);
+  } catch(e) {}
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='semana')||(i===1&&tab==='historico')));
+  document.getElementById('tab-semana').classList.toggle('active', tab==='semana');
+  document.getElementById('tab-historico').classList.toggle('active', tab==='historico');
+  if (tab === 'historico') renderHistory();
+}
+
+function addBarber() {
+  barbers.push({id: nextId++, name:'', days: Array(7).fill('')});
+  render();
+  saveStorage();
+}
+
+function removeBarber(id) {
+  barbers = barbers.filter(b => b.id !== id);
+  if (!barbers.length) barbers.push({id: nextId++, name:'', days: Array(7).fill('')});
+  render();
+  saveStorage();
+}
+
+function updateName(id, val) {
+  const b = barbers.find(x => x.id === id);
+  if (b) b.name = val;
+  const av = document.querySelector('#card-'+id+' .avatar');
+  if (av) av.textContent = initials(val);
+  updateSummary();
+  saveStorage();
+}
+
+function updateDay(id, i, val) {
+  const b = barbers.find(x => x.id === id);
+  if (!b) return;
+  b.days[i] = val;
+  const card = document.getElementById('card-'+id);
+  if (card) {
+    const total = b.days.reduce((s,d) => s+parse(d), 0);
+    const vs = card.querySelectorAll('.tot-value');
+    if (vs[0]) vs[0].textContent = fmt(total);
+    if (vs[1]) vs[1].textContent = fmt(total * COMM);
+  }
+  updateSummary();
+  saveStorage();
+}
+
+function clearCurrent() {
+  if (!confirm('Limpar todos os valores da semana atual?')) return;
+  barbers.forEach(b => b.days = Array(7).fill(''));
+  render();
+  saveStorage();
+}
+
+function saveWeek() {
+  const weekName = document.getElementById('week-name').value.trim() || 'Semana sem nome';
+  const totalRev = barbers.reduce((s,b) => s + b.days.reduce((ss,d) => ss+parse(d), 0), 0);
+  if (totalRev === 0) { showToast('Preencha pelo menos um valor!'); return; }
+  const entry = {
+    id: Date.now(),
+    week: weekName,
+    totalRev,
+    totalComm: totalRev * COMM,
+    ownerPart: totalRev * (1-COMM),
+    barbers: barbers.map(b => ({
+      name: b.name.trim() || 'Barbeiro',
+      total: b.days.reduce((s,d) => s+parse(d), 0),
+      comm: b.days.reduce((s,d) => s+parse(d), 0) * COMM
+    }))
+  };
+  history.unshift(entry);
+  saveStorage();
+  showToast('Semana salva! ✓');
+}
+
+function render() {
+  const list = document.getElementById('barbers-list');
+  list.innerHTML = barbers.map(b => {
+    const total = b.days.reduce((s,d) => s+parse(d), 0);
+    return `<div class="barber-card" id="card-${b.id}">
+      <div class="barber-top">
+        <div class="avatar">${initials(b.name)}</div>
+        <input class="barber-name" placeholder="Nome do barbeiro" value="${b.name}" oninput="updateName(${b.id},this.value)" />
+        <button class="remove-btn" onclick="removeBarber(${b.id})">×</button>
+      </div>
+      <div class="days-grid">${DAYS.map((day,i) => `
+        <div class="day-col">
+          <span class="day-lbl">${day}</span>
+          <input type="number" class="day-inp" placeholder="0" min="0" inputmode="numeric" value="${b.days[i]}" oninput="updateDay(${b.id},${i},this.value)" />
+        </div>`).join('')}
+      </div>
+      <div class="barber-totals">
+        <div class="tot-card"><div class="tot-label">Faturamento</div><div class="tot-value">${fmt(total)}</div></div>
+        <div class="tot-card"><div class="tot-label">Comissão (65%)</div><div class="tot-value green">${fmt(total*COMM)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  updateSummary();
+}
+
+function updateSummary() {
+  const totalRev = barbers.reduce((s,b) => s+b.days.reduce((ss,d) => ss+parse(d), 0), 0);
+  document.getElementById('tot-rev').textContent = fmt(totalRev);
+  document.getElementById('tot-comm').textContent = fmt(totalRev*COMM);
+  document.getElementById('tot-owner').textContent = fmt(totalRev*(1-COMM));
+  document.getElementById('barber-rows').innerHTML = barbers.map(b => {
+    const t = b.days.reduce((s,d) => s+parse(d), 0);
+    return `<div class="barber-row">
+      <span class="barber-row-name">${b.name.trim()||'Barbeiro'}</span>
+      <span class="barber-row-val">${fmt(t*COMM)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  document.getElementById('history-detail').innerHTML = '';
+  if (!history.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🕐</div><div class="empty-text">Nenhuma semana salva ainda.<br>Preencha a semana atual e toque em "Salvar semana".</div></div>`;
+    return;
+  }
+  list.innerHTML = history.map((e,idx) => `
+    <div class="history-card" onclick="showDetail(${idx})">
+      <div class="history-top">
+        <span class="history-week">${e.week}</span>
+        <span class="history-comm">${fmt(e.totalComm)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="history-sub">Fat. ${fmt(e.totalRev)} · Sua parte ${fmt(e.ownerPart)}</span>
+        <button class="history-del" onclick="event.stopPropagation();deleteHistory(${idx})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function showDetail(idx) {
+  const e = history[idx];
+  const d = document.getElementById('history-detail');
+  d.innerHTML = `<div class="detail">
+    <div class="detail-header">
+      <span class="detail-title">${e.week}</span>
+      <button class="detail-close" onclick="document.getElementById('history-detail').innerHTML=''">×</button>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-label">Faturamento</div><div class="sum-value">${fmt(e.totalRev)}</div></div>
+      <div class="sum-card"><div class="sum-label">Comissões</div><div class="sum-value green">${fmt(e.totalComm)}</div></div>
+      <div class="sum-card"><div class="sum-label">Sua parte</div><div class="sum-value">${fmt(e.ownerPart)}</div></div>
+    </div>
+    <div class="divider"></div>
+    ${e.barbers.map(b => `<div class="barber-row">
+      <span class="barber-row-name">${b.name}</span>
+      <div style="text-align:right"><div class="barber-row-val">${fmt(b.comm)}</div><div style="font-size:11px;color:var(--muted)">fat. ${fmt(b.total)}</div></div>
+    </div>`).join('')}
+  </div>`;
+  d.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function deleteHistory(idx) {
+  if (!confirm('Excluir esta semana?')) return;
+  history.splice(idx,1);
+  saveStorage();
+  renderHistory();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+loadStorage();
+</script>
+</body>
+</html>
